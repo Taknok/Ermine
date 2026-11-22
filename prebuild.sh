@@ -193,7 +193,7 @@ localize_maven
 # Set A-C version
 echo "mozilla.version=${1%.0}" >> local.properties
 # Set A-S version
-echo 'as.version=160.0' >> local.properties
+echo 'as.version=161.0' >> local.properties
 popd
 
 #
@@ -211,6 +211,10 @@ apply_patch "$patches/a-s-localize_maven.patch"
 apply_patch "$patches/a-s-recommendations-locale.patch"
 # Configure default search engines
 apply_patch "$patches/a-s-configure-default-search-engines.patch"
+# Fix errors from the Glean linter:
+# ERROR: UNKNOWN_PING_REFERENCED: nimbus_events.enroll_failed: Ping `background-update` in `send_in_pings` is unknown.
+# ERROR: UNKNOWN_PING_REFERENCED: nimbus_events.unenroll_failed: Ping `background-update` in `send_in_pings` is unknown.
+apply_patch "$patches/a-s-fix-glinter-nits.patch"
 # Select only the required architectures
 echo "rust.targets=linux-x86-64,$rusttarget" >> local.properties
 popd
@@ -255,7 +259,7 @@ apply_patch "$patches/gecko-option-to-hide-marionette.patch"
 
 # Add UnifiedPush support
 apply_patch "$unifiedpush_ac/patches/a-c-unifiedpush.patch"
-apply_patch "$unifiedpush_ac/patches/fenix-unifiedpush.patch"
+apply_patch "$patches/fenix-unifiedpush.patch"
 
 # Patch the use of proprietary and tracking libraries
 apply_patch "$patches/a-c-liberate.patch"
@@ -277,8 +281,10 @@ apply_patch "$patches/fenix-disable-sent-from-fx.patch"
 # Add "Enable UnifiedPush" and "Use UnifiedPush" settings
 apply_patch "$patches/fenix-use-unifiedpush.patch"
 
-# There are a lot of "No cast needed" warnings in the generated code
-sed -i -e 's/allWarningsAsErrors, true/allWarningsAsErrors, false/' mobile/android/gradle/plugins/conventions/src/main/java/org/mozilla/conventions/ProjectPlugin.kt
+# Ignore "This cast only succeeds when the expression is null. Consider
+# rewriting it explicitly." warnings
+sed -i -e 's/allWarningsAsErrors.set(true)/allWarningsAsErrors.set(false)/' \
+    mobile/android/gradle/plugins/conventions/src/main/java/org/mozilla/conventions/ProjectPlugin.kt
 
 # Fail on use of prebuilt binary
 sed -i 's|https://|hxxps://|' mobile/android/gradle/plugins/nimbus-gradle-plugin/src/main/kotlin/org/mozilla/appservices/tooling/nimbus/NimbusGradlePlugin.kt

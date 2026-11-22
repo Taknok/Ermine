@@ -1,22 +1,22 @@
 diff --git a/build.gradle b/build.gradle
-index 253e744f3..3574ff9b0 100644
+index 6ff76d3a8..525195559 100644
 --- a/build.gradle
 +++ b/build.gradle
 @@ -16,22 +16,7 @@ buildscript {
          maven {
-             url "https://plugins.gradle.org/m2/"
+             url = "https://plugins.gradle.org/m2/"
          }
 -        maven {
--            name "Mozilla"
--            url "https://maven.mozilla.org/maven2"
+-            name = "Mozilla"
+-            url = "https://maven.mozilla.org/maven2"
 -            content {
 -                // Improve performance: only check moz maven for mozilla deps.
 -                includeGroupByRegex "org\\.mozilla\\..*"
 -            }
 -        }
 -        maven {
--            name "Mozilla Nightly"
--            url "https://nightly.maven.mozilla.org/maven2"
+-            name = "Mozilla Nightly"
+-            url = "https://nightly.maven.mozilla.org/maven2"
 -            content {
 -                // Improve performance: only check moz maven for mozilla deps.
 -                includeGroupByRegex "org\\.mozilla\\..*"
@@ -31,16 +31,16 @@ index 253e744f3..3574ff9b0 100644
          google()
          mavenCentral()
 -        maven {
--            name "Mozilla"
--            url "https://maven.mozilla.org/maven2"
+-            name = "Mozilla"
+-            url = "https://maven.mozilla.org/maven2"
 -            content {
 -                // Improve performance: only check moz maven for mozilla deps.
 -                includeGroupByRegex "org\\.mozilla\\..*"
 -            }
 -        }
 -        maven {
--            name "Mozilla Nightly"
--            url "https://nightly.maven.mozilla.org/maven2"
+-            name = "Mozilla Nightly"
+-            url = "https://nightly.maven.mozilla.org/maven2"
 -            content {
 -                // Improve performance: only check moz maven for mozilla deps.
 -                includeGroupByRegex "org\\.mozilla\\..*"
@@ -51,10 +51,10 @@ index 253e744f3..3574ff9b0 100644
  }
  
 diff --git a/components/ads-client/android/build.gradle b/components/ads-client/android/build.gradle
-index 52e4c5da3..7f8e87d9c 100644
+index f3626e5c5..f6c4983f0 100644
 --- a/components/ads-client/android/build.gradle
 +++ b/components/ads-client/android/build.gradle
-@@ -1,14 +1,7 @@
+@@ -5,14 +5,7 @@
  buildscript {
      if (gradle.hasProperty("mozconfig")) {
          repositories {
@@ -71,7 +71,7 @@ index 52e4c5da3..7f8e87d9c 100644
  
          dependencies {
 diff --git a/components/fxa-client/android/build.gradle b/components/fxa-client/android/build.gradle
-index 88709f675..165ed22f2 100644
+index 243959dbc..ed0fd5eea 100644
 --- a/components/fxa-client/android/build.gradle
 +++ b/components/fxa-client/android/build.gradle
 @@ -2,14 +2,7 @@ buildscript {
@@ -91,7 +91,7 @@ index 88709f675..165ed22f2 100644
  
          dependencies {
 diff --git a/components/logins/android/build.gradle b/components/logins/android/build.gradle
-index 748c8fc02..aaa73f6e4 100644
+index dcffcbd21..062daa250 100644
 --- a/components/logins/android/build.gradle
 +++ b/components/logins/android/build.gradle
 @@ -2,14 +2,7 @@ buildscript {
@@ -111,7 +111,7 @@ index 748c8fc02..aaa73f6e4 100644
  
          dependencies {
 diff --git a/components/nimbus/android/build.gradle b/components/nimbus/android/build.gradle
-index 915abb43f..f4aa47d21 100644
+index 610e7bb5b..f578f011d 100644
 --- a/components/nimbus/android/build.gradle
 +++ b/components/nimbus/android/build.gradle
 @@ -2,14 +2,7 @@ buildscript {
@@ -131,7 +131,7 @@ index 915abb43f..f4aa47d21 100644
  
          dependencies {
 diff --git a/components/places/android/build.gradle b/components/places/android/build.gradle
-index be15dd740..47afad31d 100644
+index af4905730..70d282185 100644
 --- a/components/places/android/build.gradle
 +++ b/components/places/android/build.gradle
 @@ -2,14 +2,7 @@ buildscript {
@@ -151,7 +151,7 @@ index be15dd740..47afad31d 100644
  
          dependencies {
 diff --git a/components/remote_settings/android/build.gradle b/components/remote_settings/android/build.gradle
-index b837884e0..18788d555 100644
+index f8f99f620..78cc8b824 100644
 --- a/components/remote_settings/android/build.gradle
 +++ b/components/remote_settings/android/build.gradle
 @@ -1,14 +1,7 @@
@@ -171,7 +171,7 @@ index b837884e0..18788d555 100644
  
          dependencies {
 diff --git a/components/support/error/android/build.gradle b/components/support/error/android/build.gradle
-index 9d97dc2c2..ea10793d3 100644
+index fc2ba5abc..ebaec6d66 100644
 --- a/components/support/error/android/build.gradle
 +++ b/components/support/error/android/build.gradle
 @@ -2,14 +2,7 @@ buildscript {
@@ -191,7 +191,7 @@ index 9d97dc2c2..ea10793d3 100644
  
          dependencies {
 diff --git a/components/sync_manager/android/build.gradle b/components/sync_manager/android/build.gradle
-index 48d962f38..6bff91c91 100644
+index 4c11a2709..7fa461a00 100644
 --- a/components/sync_manager/android/build.gradle
 +++ b/components/sync_manager/android/build.gradle
 @@ -2,14 +2,7 @@ buildscript {
@@ -211,7 +211,7 @@ index 48d962f38..6bff91c91 100644
  
          dependencies {
 diff --git a/settings.gradle b/settings.gradle
-index 5fedb0250..e0d077c31 100644
+index a5f588255..30978723f 100644
 --- a/settings.gradle
 +++ b/settings.gradle
 @@ -22,14 +22,7 @@ buildscript {

@@ -137,6 +137,7 @@ popd
 pushd "$gmscore"
 gradle -x javaDocReleaseGeneration \
     :play-services-ads-identifier:publishToMavenLocal \
+    :play-services-auth-blockstore:publishToMavenLocal \
     :play-services-base:publishToMavenLocal \
     :play-services-basement:publishToMavenLocal \
     :play-services-fido:publishToMavenLocal \

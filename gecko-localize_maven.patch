@@ -1,8 +1,8 @@
 diff --git a/build.gradle b/build.gradle
-index ea771eed1cf3..7a40b689bf3e 100644
+index 29436be37c5c..de4817dd36a5 100644
 --- a/build.gradle
 +++ b/build.gradle
-@@ -5,14 +5,9 @@ import org.tomlj.TomlTable
+@@ -3,14 +3,9 @@ import org.mozilla.conventions.VerifyGleanVersionTask
  
  buildscript {
      repositories {
@@ -21,10 +21,10 @@ index ea771eed1cf3..7a40b689bf3e 100644
  
      dependencies {
 diff --git a/mobile/android/gradle/mozconfig.gradle b/mobile/android/gradle/mozconfig.gradle
-index fc8058d5fa0e..dd78dd06f1f3 100644
+index f3b9f144fb87..b2515e7e17f8 100644
 --- a/mobile/android/gradle/mozconfig.gradle
 +++ b/mobile/android/gradle/mozconfig.gradle
-@@ -109,12 +109,7 @@ if (sourceRepoFile.canRead()) {
+@@ -306,18 +306,7 @@ if (sourceRepoFile.canRead()) {
  // `delegate` refers to the RepositoryHandler that receives method calls.
  // In Kotlin, pass `this`.
  gradle.ext.configureMavenRepositories = { handler ->
@@ -33,6 +33,12 @@ index fc8058d5fa0e..dd78dd06f1f3 100644
 -            url = repository
 -            if (gradle.mozconfig.substs.ALLOW_INSECURE_GRADLE_REPOSITORIES) {
 -                allowInsecureProtocol = true
+-            }
+-            if (repository =~ /maven\.mozilla\.org|\/mozilla\/?$/) {
+-                content {
+-                    includeGroupAndSubgroups("org.mozilla")
+-                    includeGroupAndSubgroups("com.github.mozsearch")
+-                }
 -            }
 -        }
 -    }

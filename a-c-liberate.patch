@@ -1,8 +1,8 @@
 diff --git a/mobile/android/android-components/.buildconfig.yml b/mobile/android/android-components/.buildconfig.yml
-index 0ba1f18af006..801218875839 100644
+index bbc72e28733b..cae622a09532 100644
 --- a/mobile/android/android-components/.buildconfig.yml
 +++ b/mobile/android/android-components/.buildconfig.yml
-@@ -2185,17 +2185,6 @@ projects:
+@@ -2212,17 +2212,6 @@ projects:
      - components:support-base
      - components:support-test
      - components:tooling-lint
@@ -20,6 +20,243 @@ index 0ba1f18af006..801218875839 100644
    components:lib-shake:
      description: A library to detect shake gestures from accelerometer data
      path: components/lib/shake
+diff --git a/mobile/android/android-components/components/lib/installation-blockstore/build.gradle b/mobile/android/android-components/components/lib/installation-blockstore/build.gradle
+index c1808435848f..734eb1fa9a26 100644
+--- a/mobile/android/android-components/components/lib/installation-blockstore/build.gradle
++++ b/mobile/android/android-components/components/lib/installation-blockstore/build.gradle
+@@ -15,7 +15,6 @@ dependencies {
+     implementation project(':components:support-base')
+ 
+     implementation libs.androidx.core
+-    implementation libs.kotlinx.coroutines.play.services
+     implementation libs.play.services.auth.blockstore
+     implementation libs.play.services.base
+ 
+diff --git a/mobile/android/android-components/components/lib/installation-blockstore/src/main/kotlin/kotlinx/coroutines/tasks/Tasks.kt b/mobile/android/android-components/components/lib/installation-blockstore/src/main/kotlin/kotlinx/coroutines/tasks/Tasks.kt
+new file mode 100644
+index 000000000000..03e8c2714e19
+--- /dev/null
++++ b/mobile/android/android-components/components/lib/installation-blockstore/src/main/kotlin/kotlinx/coroutines/tasks/Tasks.kt
+@@ -0,0 +1,219 @@
++package kotlinx.coroutines.tasks
++
++import com.google.android.gms.tasks.CancellationTokenSource
++import com.google.android.gms.tasks.RuntimeExecutionException
++import com.google.android.gms.tasks.Task
++import com.google.android.gms.tasks.TaskCompletionSource
++import kotlinx.coroutines.CancellableContinuation
++import kotlinx.coroutines.CompletableDeferred
++import kotlinx.coroutines.Deferred
++import kotlinx.coroutines.suspendCancellableCoroutine
++import java.util.concurrent.CancellationException
++import java.util.concurrent.Executor
++import kotlin.coroutines.Continuation
++import kotlin.coroutines.EmptyCoroutineContext
++import kotlin.coroutines.resume
++import kotlin.coroutines.resumeWithException
++import kotlin.coroutines.startCoroutine
++
++/**
++ * Converts this Deferred into a Google Play services Task.
++ *
++ * Cancelling this Deferred cancels the returned Task. A successful result or
++ * failure is forwarded to the returned Task.
++ */
++public fun <T> Deferred<T>.asTask(): Task<T> {
++    val cancellationSource = CancellationTokenSource()
++    val taskSource = TaskCompletionSource<T>(cancellationSource.token)
++
++    DeferredCompletionAdapter(
++        deferred = this,
++        onSuccess = { value ->
++            taskSource.trySetResult(value)
++        },
++        onFailure = { failure ->
++            taskSource.trySetException(failure.toTaskException())
++        },
++        onCancelled = {
++            cancellationSource.cancel()
++        }
++    ).register()
++
++    return taskSource.task
++}
++
++/**
++ * Converts this Task into a Deferred.
++ *
++ * Cancelling the returned Deferred does not cancel this Task.
++ */
++public fun <T> Task<T>.asDeferred(): Deferred<T> =
++    asDeferredImpl(cancellationTokenSource = null)
++
++/**
++ * Converts this Task into a Deferred with linked cancellation.
++ *
++ * The supplied source must be the CancellationTokenSource used to create this
++ * Task. Cancelling the returned Deferred cancels that source.
++ */
++public fun <T> Task<T>.asDeferred(
++    cancellationTokenSource: CancellationTokenSource
++): Deferred<T> = asDeferredImpl(cancellationTokenSource)
++
++/**
++ * Awaits this Task without blocking a thread.
++ *
++ * Cancelling the waiting coroutine stops the wait, but does not cancel the Task.
++ */
++public suspend fun <T> Task<T>.await(): T =
++    awaitImpl(cancellationTokenSource = null)
++
++/**
++ * Awaits this Task with linked cancellation.
++ *
++ * The supplied source must be the CancellationTokenSource used to create this
++ * Task. Cancelling the waiting coroutine cancels that source.
++ */
++public suspend fun <T> Task<T>.await(
++    cancellationTokenSource: CancellationTokenSource
++): T = awaitImpl(cancellationTokenSource)
++
++/**
++ * Observes Deferred completion using only stable Job/Deferred APIs.
++ *
++ * Job.invokeOnCompletion provides the terminal cause. For successful
++ * completion, Deferred.await() retrieves the value. The await operation is
++ * started with a standard Kotlin Continuation rather than a launched
++ * coroutine, so this adapter needs no CoroutineScope or GlobalScope.
++ */
++private class DeferredCompletionAdapter<T>(
++    private val deferred: Deferred<T>,
++    private val onSuccess: (T) -> Unit,
++    private val onFailure: (Throwable) -> Unit,
++    private val onCancelled: () -> Unit
++) {
++    fun register() {
++        deferred.invokeOnCompletion { cause ->
++            when {
++                cause is CancellationException -> onCancelled()
++                cause != null -> onFailure(cause)
++                else -> readSuccessfulResult()
++            }
++        }
++    }
++
++    private fun readSuccessfulResult() {
++        val completion = object : Continuation<T> {
++            override val context = EmptyCoroutineContext
++
++            override fun resumeWith(result: Result<T>) {
++                result.fold(
++                    onSuccess = onSuccess,
++                    onFailure = onFailure
++                )
++            }
++        }
++
++        suspend {
++            deferred.await()
++        }.startCoroutine(completion)
++    }
++}
++
++private fun <T> Task<T>.asDeferredImpl(
++    cancellationTokenSource: CancellationTokenSource?
++): Deferred<T> {
++    val deferred = CompletableDeferred<T>()
++
++    fun completeFrom(task: Task<T>) {
++        val failure = task.exception
++
++        if (failure != null) {
++            deferred.completeExceptionally(failure)
++        } else if (task.isCanceled) {
++            deferred.cancel(CancellationException("Task $task was cancelled normally."))
++        } else {
++            @Suppress("UNCHECKED_CAST")
++            deferred.complete(task.result as T)
++        }
++    }
++
++    if (isComplete) {
++        completeFrom(this)
++    } else {
++        addOnCompleteListener(DirectExecutor) { task ->
++            completeFrom(task)
++        }
++    }
++
++    cancellationTokenSource?.let { source ->
++        deferred.invokeOnCompletion {
++            source.cancel()
++        }
++    }
++
++    return deferred
++}
++
++private suspend fun <T> Task<T>.awaitImpl(
++    cancellationTokenSource: CancellationTokenSource?
++): T {
++    if (isComplete) {
++        return completedResultOrThrow()
++    }
++
++    return suspendCancellableCoroutine { continuation ->
++        addOnCompleteListener(DirectExecutor) { task ->
++            task.resumeContinuation(continuation)
++        }
++
++        cancellationTokenSource?.let { source ->
++            continuation.invokeOnCancellation {
++                source.cancel()
++            }
++        }
++    }
++}
++
++private fun <T> Task<T>.completedResultOrThrow(): T {
++    val failure = exception
++    if (failure != null) {
++        throw failure
++    }
++
++    if (isCanceled) {
++        throw CancellationException("Task $this was cancelled normally.")
++    }
++
++    @Suppress("UNCHECKED_CAST")
++    return result as T
++}
++
++private fun <T> Task<T>.resumeContinuation(
++    continuation: CancellableContinuation<T>
++) {
++    val failure = exception
++
++    if (failure != null) {
++        continuation.resumeWithException(failure)
++    } else if (isCanceled) {
++        continuation.cancel(
++            CancellationException("Task $this was cancelled normally.")
++        )
++    } else {
++        @Suppress("UNCHECKED_CAST")
++        continuation.resume(result as T)
++    }
++}
++
++private fun Throwable.toTaskException(): Exception =
++    this as? Exception ?: RuntimeExecutionException(this)
++
++/**
++ * Executes Task completion listeners inline on the thread completing the Task.
++ */
++private object DirectExecutor : Executor {
++    override fun execute(command: Runnable) {
++        command.run()
++    }
++}
 diff --git a/mobile/android/android-components/components/lib/integrity-googleplay/build.gradle b/mobile/android/android-components/components/lib/integrity-googleplay/build.gradle
 index 94309dd293c6..afd0024668ca 100644
 --- a/mobile/android/android-components/components/lib/integrity-googleplay/build.gradle

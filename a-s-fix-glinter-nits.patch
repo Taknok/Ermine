@@ -1,0 +1,20 @@
+diff --git a/components/nimbus/metrics.yaml b/components/nimbus/metrics.yaml
+index 8c24e21ce..e5099a889 100644
+--- a/components/nimbus/metrics.yaml
++++ b/components/nimbus/metrics.yaml
+@@ -62,7 +62,6 @@ nimbus_events:
+       - project-nimbus@mozilla.com
+     expires: never
+     send_in_pings:
+-      - background-update
+       - events
+   unenrollment:
+     type: event
+@@ -113,7 +112,6 @@ nimbus_events:
+       - project-nimbus@mozilla.com
+     expires: never
+     send_in_pings:
+-      - background-update
+       - events
+   disqualification:
+     type: event
