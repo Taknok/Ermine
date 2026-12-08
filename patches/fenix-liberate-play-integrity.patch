@@ -1,0 +1,167 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: celenity <celenity@celenity.dev>
+Date: Sun, 05 Jul 2026 20:19:20 +0000
+Subject: [PATCH] Fenix - Remove Google Play Integrity
+
+Removes the Google Play Integrity library.
+
+Signed-off-by: celenity <celenity@celenity.dev>
+---
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/ClientUuid.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/ClientUuid.kt
+index 900108a18e..96ba611d71 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/ClientUuid.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/ClientUuid.kt
+@@ -9,7 +9,7 @@ import android.content.SharedPreferences
+ import androidx.core.content.edit
+ import java.security.MessageDigest
+ import java.util.UUID
+-import mozilla.components.concept.integrity.RequestHashProvider
++// import mozilla.components.concept.integrity.RequestHashProvider
+ import mozilla.components.lib.llm.mlpa.UserIdProvider
+ import mozilla.components.lib.llm.mlpa.service.UserId
+ import mozilla.components.support.ktx.kotlin.toHexString
+@@ -37,7 +37,9 @@ fun interface Hasher {
+  * Generates and persists a stable per-install UUID, used to identify this client consistently across [UserIdProvider]
+  * and [RequestHashProvider] consumers.
+  */
+-interface ClientUuid : UserIdProvider, RequestHashProvider {
++interface ClientUuid : UserIdProvider {
++    fun generateHash(): String { return "" }
++    fun getUserID() {}
+     companion object {
+         /**
+          * Convenience initializer that creates a [SharedPreferences] to be used by [ClientUuid].
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Components.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Components.kt
+index d5b5159843cf..710506a921ea 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Components.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Components.kt
+@@ -447,11 +447,11 @@ class Components(
+     }
+ 
+     val integrityClient by lazy {
+-        GooglePlayIntegrityClient.create(
++/*        GooglePlayIntegrityClient.create(
+             context = context,
+             projectNumberToken = BuildConfig.GPS_INTEGRITY_TOKEN,
+             requestHashProvider = RequestHashProvider { clientUUID.generateHash() },
+-        )
++        ) */
+     }
+ 
+     val termsOfUsePromptRepository by lazy {
+@@ -577,7 +577,7 @@ class Components(
+             client = core.client,
+             storage = MlpaTokenStorage.sharedPrefs(context),
+             fxaTokenProvider = backgroundServices.accountManager.accessTokenProvider,
+-            integrityClient = integrityClient.forConsumer(IntegrityConsumer.Summarize),
++            integrityClient = null,
+             userIdProvider = clientUUID,
+         )
+     }
+@@ -592,7 +592,7 @@ class Components(
+             authSources =
+                 IPProtectionAuthSources(
+                     fxaAccountManager = lazy { backgroundServices.accountManager },
+-                    integrityClient = lazy { integrityClient },
++//                    integrityClient = lazy { integrityClient },
+                 ),
+             lazyAppStore = lazy { appStore },
+             settings = settings,
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/llm/Llm.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/llm/Llm.kt
+index 30cd9f1c78..5f28566747 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/llm/Llm.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/llm/Llm.kt
+@@ -5,13 +5,13 @@
+ package org.mozilla.fenix.components.llm
+ 
+ import mozilla.components.concept.fetch.Client
+-import mozilla.components.concept.integrity.IntegrityClient
++// import mozilla.components.concept.integrity.IntegrityClient
+ import mozilla.components.lib.llm.mlpa.MlpaLlmProvider
+ import mozilla.components.lib.llm.mlpa.MlpaTokenProvider
+ import mozilla.components.lib.llm.mlpa.MlpaTokenStorage
+ import mozilla.components.lib.llm.mlpa.UserIdProvider
+-import mozilla.components.lib.llm.mlpa.service.PackageName
+-import org.mozilla.fenix.BuildConfig
++import mozilla.components.lib.llm.mlpa.service.AuthorizationToken
++// import org.mozilla.fenix.BuildConfig
+ import org.mozilla.fenix.components.llm.ext.FxaAccessTokenProvider
+ import org.mozilla.fenix.components.llm.ext.choose
+ import org.mozilla.fenix.components.llm.ext.fxaTokenProvider
+@@ -22,7 +22,7 @@ class Llm(
+     private val client: Client,
+     private val storage: MlpaTokenStorage,
+     private val fxaTokenProvider: FxaAccessTokenProvider,
+-    private val integrityClient: IntegrityClient,
++    private val integrityClient: Unit?,
+     private val userIdProvider: UserIdProvider,
+ ) {
+ 
+@@ -32,13 +32,13 @@ class Llm(
+         MlpaLlmProvider(
+             MlpaTokenProvider.choose(
+                 MlpaTokenProvider.fxaTokenProvider(fxaTokenProvider),
+-                MlpaTokenProvider.mlpaIntegrityHandshake(
+-                    integrityClient = integrityClient,
++                MlpaTokenProvider.static(AuthorizationToken.Integrity("my-test-token")),
++/*                    integrityClient = integrityClient,
+                     authenticationService = fenixMlpaService,
+                     userIdProvider = userIdProvider,
+                     storage = storage,
+                     packageName = PackageName(BuildConfig.APPLICATION_ID),
+-                ),
++                ), */
+             ),
+             storage = storage,
+             mlpaService = fenixMlpaService,
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/ipprotection/IPProtection.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/ipprotection/IPProtection.kt
+index a710dde8c386..a2d616f50399 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/ipprotection/IPProtection.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/ipprotection/IPProtection.kt
+@@ -9,12 +9,12 @@ import androidx.lifecycle.ProcessLifecycleOwner
+ import mozilla.components.browser.state.store.BrowserStore
+ import mozilla.components.concept.engine.Engine
+ import mozilla.components.feature.ipprotection.IPProtectionFeature
+-import mozilla.components.feature.ipprotection.auth.gpi.IPProtectionGpiProvider
++// import mozilla.components.feature.ipprotection.auth.gpi.IPProtectionGpiProvider
+ import mozilla.components.feature.ipprotection.storage.DefaultIPProtectionLocationRepository
+ import mozilla.components.feature.ipprotection.storage.IPProtectionStorageSynchronizer
+ import mozilla.components.feature.ipprotection.store.IPProtectionStore
+ import mozilla.components.feature.ipprotection.store.middleware.IPProtectionLocationMiddleware
+-import mozilla.components.lib.integrity.googleplay.GooglePlayIntegrityClient
++// import mozilla.components.lib.integrity.googleplay.GooglePlayIntegrityClient
+ import mozilla.components.service.fxa.manager.FxaAccountManager
+ import mozilla.components.service.fxa.store.SyncStore
+ import mozilla.components.support.base.log.logger.Logger
+@@ -37,7 +37,7 @@ import org.mozilla.fenix.utils.Settings
+  */
+ data class IPProtectionAuthSources(
+     val fxaAccountManager: Lazy<FxaAccountManager>,
+-    val integrityClient: Lazy<GooglePlayIntegrityClient>,
++//    val integrityClient: Lazy<GooglePlayIntegrityClient>,
+ )
+ 
+ /** Provides access to IP Protection related components. */
+@@ -90,7 +90,7 @@ class IPProtection(
+             store = store,
+             engine = engine,
+             accountManager = authSources.fxaAccountManager.value,
+-            extraAuthProvider = IPProtectionGpiProvider(authSources.integrityClient.value),
++            extraAuthProvider = null,
+         )
+     }
+ 
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
+index 35903275d6..08445b9891 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
+@@ -627,7 +627,7 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
+         }
+         runOnVisualCompleteness(queue) {
+             applicationScope.launch(ioDispatcher) {
+-                components.integrityClient.warmUp()
++//                components.integrityClient.warmUp()
+             }
+         }
+     }
+-- 

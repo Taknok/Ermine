@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: celenity <celenity@celenity.dev>
+Date: Sun, 05 Jul 2026 20:19:20 +0000
+Subject: [PATCH] Fenix - Hide the 'Remove' and 'Run in private browsing' toggles for built-in add-ons
+
+Signed-off-by: celenity <celenity@celenity.dev>
+---
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/addons/InstalledAddonDetailsFragment.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/addons/InstalledAddonDetailsFragment.kt
+index 05aa5df7f7fb..df9569d018de 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/addons/InstalledAddonDetailsFragment.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/addons/InstalledAddonDetailsFragment.kt
+@@ -50,6 +50,7 @@ import org.mozilla.fenix.ext.requireComponents
+ import org.mozilla.fenix.ext.runIfFragmentIsAttached
+ import org.mozilla.fenix.ext.showToolbar
+ import org.mozilla.fenix.theme.FirefoxTheme
++import org.ironfoxoss.ironfox.utils.IFAddonUtils
+ 
+ /** An activity to show the details of a installed add-on. */
+ @Suppress("LargeClass", "TooManyFunctions")
+@@ -174,6 +175,15 @@ class InstalledAddonDetailsFragment : Fragment(), SystemInsetsPaddedFragment {
+         bindAllowInPrivateBrowsingSwitch()
+         bindRemoveButton()
+         bindReportButton()
++        if (!IFAddonUtils.canUninstallAddon(addon)) {
++            binding.removeAddOn.isVisible = false
++        }
++        if (IFAddonUtils.isAddonBuiltIn(addon)) {
++            providePrivateBrowsingSwitch().isVisible = false
++        }
++        if (addon.id == IFAddonUtils.FXA_WEBCHANNEL.id) {
++            provideEnableSwitch().isVisible = false
++        }
+         bindMessageBars()
+         bindRemoveDialog()
+     }
+-- 

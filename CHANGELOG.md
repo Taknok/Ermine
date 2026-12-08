@@ -1,0 +1,3 @@
+- Updated to Firefox [`161.0.1`](https://firefox.com/firefox/android/161.0.1/releasenotes/).
+- Updated Rust to [`1.100.1`](https://releases.rs/docs/1.100.1/).
+- [Fixed a crash that occured for some Firefox Sync users when the `Continue` homepage section was enabled](https://codeberg.org/ironfox-oss/bugs/issues/470).
