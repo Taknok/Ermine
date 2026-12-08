@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="${1:-.}"
-GECKO="${ROOT}/external/firefox"
+GECKO="${ROOT}/external/gecko"
 FENIX="${GECKO}/mobile/android/fenix"
 ARTWORK="${ROOT}/ermine-artwork"
 
