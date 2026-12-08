@@ -82,8 +82,9 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin --tags
+          COMMIT="$(git rev-parse "refs/tags/${TAG}-ermine^{commit}")"
           git push origin \
-            "+refs/tags/${TAG}-ermine:refs/heads/latest"
+            "+${COMMIT}:refs/heads/latest"
 
   build:
     needs: prepare
