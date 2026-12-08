@@ -75,7 +75,15 @@ jobs:
           git tag -a "${TAG}-ermine" -m "Ermine ${TAG}"
           git push origin "+HEAD:ironfox"
           git push origin "${TAG}-ermine"
-          git push origin "+${TAG}-ermine:latest"
+
+      - name: Update latest branch
+        env:
+          TAG: ${{ steps.ironfox.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git fetch origin --tags
+          git push origin \
+            "+refs/tags/${TAG}-ermine:refs/heads/latest"
 
   build:
     needs: prepare
