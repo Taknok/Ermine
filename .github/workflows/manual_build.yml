@@ -1,44 +1,20 @@
-name: Manual Fdroid Build Ermine
+name: Manual Ermine Build
 
 on:
   workflow_dispatch:
     inputs:
       ref:
-        description: 'commit, tag or branch to build'
+        description: "Commit, tag or branch to build"
         required: true
-        default: 'latest'
-      app:
-        description: 'App to build'
-        default: 'com.deeperwire.ermine'
+        default: "latest"
       version:
-        description: 'The fdroid app version to build'
-        default: 'latest'
+        description: "Version label for the artifact"
+        required: true
+        default: "latest"
 
 jobs:
-  compute:
-    runs-on: ubuntu-latest
-    outputs:
-      VERSIONCODE: ${{ steps.version.outputs.VERSIONCODE }}
-    steps:
-      - name: Checkout the current branch
-        uses: actions/checkout@v4
-        with:
-          ref: latest
-
-      - name: Compute version
-        id: version
-        run: |
-          if [ "${{ inputs.version }}" == "latest" ]; then
-            versionCode=$(yq '.Builds[-1].versionCode' ./-fdroiddata/metadata/com.deeperwire.ermine.yml)
-          else
-            versionCode="${{ inputs.version }}"
-          fi
-          echo "VERSIONCODE=$versionCode" >> "$GITHUB_OUTPUT"
-
   build:
-    needs: compute
     uses: ./.github/workflows/_build.yml
     with:
       ref: ${{ inputs.ref }}
-      app: ${{ inputs.app }}
-      version: ${{ needs.compute.outputs.VERSIONCODE }}
+      version: ${{ inputs.version }}
