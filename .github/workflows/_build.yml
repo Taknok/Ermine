@@ -36,6 +36,8 @@ jobs:
               export IRONFOX_SIGN=0
               export IRONFOX_SIGN_SKIP_ADB=1
               export IRONFOX_OUTPUTS=/app/outputs
+              mkdir -p build
+              touch build/set-hook
               ./scripts/get_sources.sh
               ./scripts/prebuild.sh
               ./scripts/ermine.sh /app
