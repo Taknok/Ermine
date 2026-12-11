@@ -31,7 +31,7 @@ jobs:
             --workdir /app \
             ironfox-builder \
             bash -euo pipefail -c '
-              dnf install -y inkscape xmlstarlet
+              dnf install -y inkscape libwebp-tools xmlstarlet
               export IRONFOX_RELEASE=1
               export IRONFOX_SIGN=0
               export IRONFOX_SIGN_SKIP_ADB=1
