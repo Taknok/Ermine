@@ -24,11 +24,18 @@ jobs:
       - name: Build IronFox container
         run: docker build --tag ironfox-builder --file Containerfile .
 
+      - name: Resolve Gecko changeset
+        run: |
+          changeset="$(sed -n "s/^readonly IRONFOX_GECKO_COMMIT='\([^']*\)'/\1/p" scripts/versions.sh)"
+          test -n "${changeset}"
+          echo "MOZ_SOURCE_CHANGESET=${changeset}" >> "$GITHUB_ENV"
+
       - name: Build Ermine
         run: |
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/app" \
             --workdir /app \
+            --env MOZ_SOURCE_CHANGESET \
             ironfox-builder \
             bash -euo pipefail -c '
               dnf install -y inkscape libwebp-tools optipng xmlstarlet
@@ -40,8 +47,6 @@ jobs:
               mkdir -p build
               touch build/set-hook
               ./scripts/get_sources.sh
-              export MOZ_SOURCE_CHANGESET="$(sed -n "s/^readonly IRONFOX_GECKO_COMMIT='\([^']*\)'/\1/p" scripts/versions.sh)"
-              test -n "${MOZ_SOURCE_CHANGESET}"
               ./scripts/prebuild.sh
               ./scripts/ermine.sh /app
               printf "y\n" | ./scripts/build.sh bundle fenix
