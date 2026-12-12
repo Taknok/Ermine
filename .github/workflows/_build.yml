@@ -24,7 +24,18 @@ jobs:
           haskell: true
           large-packages: false
           docker-images: true
-          swap-storage: true
+          swap-storage: false
+
+      - name: Add swap for linking libxul
+        run: |
+          free -h
+          sudo swapoff -a
+          sudo fallocate -l 32G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
+          df -h /mnt
 
       - name: Checkout Ermine source
         uses: actions/checkout@v4
@@ -63,9 +74,12 @@ jobs:
               printf "y\n" | ./scripts/build.sh bundle fenix
             '
 
-      - name: Show disk usage
+      - name: Show resource usage
         if: always()
-        run: df -h /
+        run: |
+          df -h /
+          free -h
+          sudo dmesg | grep -iE "out of memory|killed process" | tail -5 || true
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
