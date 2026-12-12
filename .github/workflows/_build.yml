@@ -35,7 +35,7 @@ jobs:
               export IRONFOX_RELEASE=1
               export IRONFOX_SIGN=0
               export IRONFOX_SIGN_SKIP_ADB=1
-              export IRONFOX_CI=0
+              unset IRONFOX_CI
               export IRONFOX_OUTPUTS=/app/outputs
               mkdir -p build
               touch build/set-hook
