@@ -15,6 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 420
     steps:
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache /usr/local/share/boost
+          sudo docker system prune --all --force
+          df -h /
+
       - name: Checkout Ermine source
         uses: actions/checkout@v4
         with:
@@ -51,6 +58,10 @@ jobs:
               ./scripts/ermine.sh /app
               printf "y\n" | ./scripts/build.sh bundle fenix
             '
+
+      - name: Show disk usage
+        if: always()
+        run: df -h /
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
