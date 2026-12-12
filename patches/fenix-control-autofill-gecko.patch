@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: celenity <celenity@celenity.dev>
+Date: Sun, 05 Jul 2026 20:19:20 +0000
+Subject: [PATCH] Fenix - Control Gecko Autofill
+
+If autofill is enabled/disabled from the browser's UI settings, this ensures that the functionality is also fully enabled/disabled within Gecko.
+
+Signed-off-by: celenity <celenity@celenity.dev>
+---
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/autofill/AutofillSettingFragment.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/autofill/AutofillSettingFragment.kt
+index 32a0724f0d01..c012c4331867 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/autofill/AutofillSettingFragment.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/autofill/AutofillSettingFragment.kt
+@@ -59,6 +59,7 @@ import org.mozilla.fenix.settings.autofill.ui.AutofillSettingsStore
+ import org.mozilla.fenix.settings.biometric.BiometricPromptPreferenceFragment
+ import org.mozilla.fenix.settings.requirePreference
+ import org.mozilla.fenix.theme.FirefoxTheme
++import org.ironfoxoss.ironfox.utils.GeckoSettingsBridge
+ 
+ /**
+  * Autofill settings fragment displays a list of settings related to auto filling, adding and syncing credit cards and
+@@ -140,6 +141,7 @@ class AutofillSettingFragment : BiometricPromptPreferenceFragment(), SystemInset
+                     override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
+                         val changed = super.onPreferenceChange(preference, newValue)
+                         updateSaveSecurityCodesSwitch()
++                        GeckoSettingsBridge.setCardAutofillEnabled(context, requireComponents.core.engine)
+                         return changed
+                     }
+                 }
+@@ -165,7 +167,12 @@ class AutofillSettingFragment : BiometricPromptPreferenceFragment(), SystemInset
+     internal fun updateSaveAndAutofillAddressesSwitch() {
+         requirePreference<SwitchPreferenceCompat>(R.string.pref_key_addresses_save_and_autofill_addresses).apply {
+             isChecked = context.components.settings.shouldAutofillAddressDetails
+-            onPreferenceChangeListener = SharedPreferenceUpdater()
++            onPreferenceChangeListener = object : SharedPreferenceUpdater() {
++                override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
++                    GeckoSettingsBridge.setAddressAutofillEnabled(context, requireComponents.core.engine)
++                    return super.onPreferenceChange(preference, newValue)
++                }
++            }
+         }
+     }
+ 
+-- 
