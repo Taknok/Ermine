@@ -71,8 +71,8 @@ jobs:
               ./scripts/get_sources.sh
               ./scripts/prebuild.sh
               ./scripts/ermine.sh /app
-              printf "%s\n" "mk_add_options MOZ_PARALLEL_BUILD=1" "export CARGO_BUILD_JOBS=1" >> configs/mozconfigs/build.mozconfig
-              printf "y\n" | ./scripts/build.sh bundle fenix
+              printf "%s\n" "mk_add_options MOZ_PARALLEL_BUILD=2" "export CARGO_BUILD_JOBS=2" >> configs/mozconfigs/build.mozconfig
+              printf "y\n" | ./scripts/build.sh arm64 fenix
             '
 
       - name: Show resource usage
