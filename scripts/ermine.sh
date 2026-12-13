@@ -20,10 +20,9 @@ sed -i \
 
 echo "Changing application branding"
 while IFS= read -r -d '' file; do
-    sed -i \
-        -e 's/IronFox Nightly/Ermine Nightly/g' \
-        -e 's/IronFox/Ermine/g' \
-        "${file}"
+    # Only rename the standalone brand name; identifiers such as IronFoxSettingsFragment
+    # or IronFox_OLEDTheme must stay in sync with the resources that define them
+    perl -pi -e 's/IronFox(?![\w]|\.[A-Za-z])/Ermine/g' "${file}"
 done < <(find "${FENIX}/app/src/main" "${FENIX}/app/src/release" \
     -type f -print0 2>/dev/null | while IFS= read -r -d '' file; do
         if grep -Iq . "${file}"; then
