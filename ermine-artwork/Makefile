@@ -64,19 +64,19 @@ $(resdir)/mipmap-xxxhdpi/ic_launcher.webp : ic_launcher_foreground.svg
 # Adaptive icon foreground
 
 $(resdir)/mipmap-mdpi/ic_launcher_foreground.webp : ic_launcher_foreground.svg
-	$(call rasterize,0:0:512:512,108)
+	$(call rasterize,-80:-80:592:592,108)
 
 $(resdir)/mipmap-hdpi/ic_launcher_foreground.webp : ic_launcher_foreground.svg
-	$(call rasterize,0:0:512:512,162)
+	$(call rasterize,-80:-80:592:592,162)
 
 $(resdir)/mipmap-xhdpi/ic_launcher_foreground.webp : ic_launcher_foreground.svg
-	$(call rasterize,0:0:512:512,216)
+	$(call rasterize,-80:-80:592:592,216)
 
 $(resdir)/mipmap-xxhdpi/ic_launcher_foreground.webp : ic_launcher_foreground.svg
-	$(call rasterize,0:0:512:512,324)
+	$(call rasterize,-80:-80:592:592,324)
 
 $(resdir)/mipmap-xxxhdpi/ic_launcher_foreground.webp : ic_launcher_foreground.svg
-	$(call rasterize,0:0:512:512,432)
+	$(call rasterize,-80:-80:592:592,432)
 
 # Wordmark normal
 
