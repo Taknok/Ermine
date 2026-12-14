@@ -31,6 +31,12 @@ sed -i \
 sed -i \
     -e "s/IRONFOX_NAME='IronFox/IRONFOX_NAME='Ermine/" \
     "${ROOT}/scripts/env_common.sh"
+# build-if.sh validates IRONFOX_NAME against a hardcoded allow-list, so it must be updated too
+sed -i \
+    -e "s/\[\[ \"\${IRONFOX_NAME}\" != 'IronFox' \]\]/[[ \"\${IRONFOX_NAME}\" != 'Ermine' ]]/" \
+    -e "s/\[\[ \"\${IRONFOX_NAME}\" != 'IronFox Nightly' \]\]/[[ \"\${IRONFOX_NAME}\" != 'Ermine Nightly' ]]/" \
+    -e "s/IRONFOX_NAME is set to 'IronFox' or 'IronFox Nightly'/IRONFOX_NAME is set to 'Ermine' or 'Ermine Nightly'/" \
+    "${ROOT}/scripts/build-if.sh"
 grep -q 'com.deeperwire' "${ROOT}/scripts/build-if.sh" || {
     echo "ERROR: failed to patch the application ID in build-if.sh" >&2
     exit 1
