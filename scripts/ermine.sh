@@ -104,17 +104,13 @@ for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             "${RELEASE_RES}/mipmap-${density}/${variant}.webp"
     done
 done
-rm -f "${RELEASE_RES}/drawable/ic_launcher_foreground.xml" \
-    "${RELEASE_RES}/drawable/ic_launcher_private_foreground.xml" \
-    "${RELEASE_RES}/drawable/ic_launcher_monochrome.xml"
-sed -i \
-    -e '/<monochrome /d' \
-    -e 's#@drawable/ic_launcher_private_foreground#@mipmap/ic_launcher_foreground#' \
-    -e 's#@drawable/ic_launcher_foreground#@mipmap/ic_launcher_foreground#' \
-    "${RELEASE_RES}"/mipmap-anydpi-v26/*.xml
-
 BITMAP='<?xml version="1.0" encoding="utf-8"?>
 <bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@mipmap/ic_launcher_foreground" />'
+# Many launcher aliases and the Nimbus-generated code reference these drawables by name,
+# so keep them and point them at the Ermine icon instead of deleting them
+for name in ic_launcher_foreground ic_launcher_private_foreground ic_launcher_monochrome; do
+    printf '%s\n' "${BITMAP}" > "${RELEASE_RES}/drawable/${name}.xml"
+done
 printf '%s\n' "${BITMAP}" > "${RELEASE_RES}/drawable/animated_splash_screen.xml"
 for dir in "${FENIX_DIRS[@]}"; do
     printf '%s\n' "${BITMAP}" > "${dir}/app/src/main/res/drawable/ic_firefox.xml"
