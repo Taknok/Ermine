@@ -42,6 +42,15 @@ grep -q 'com.deeperwire' "${ROOT}/scripts/build-if.sh" || {
     exit 1
 }
 
+echo "Fixing onboarding artwork resources"
+for dir in "${FENIX_DIRS[@]}"; do
+    onboarding="${dir}/app/onboarding.fml.yaml"
+    if [[ -f "${onboarding}" ]]; then
+        sed -i 's/image-res: ic_launcher_foreground/image-res: ic_ironfox_artwork/g' \
+            "${onboarding}"
+    fi
+done
+
 echo "Changing application branding"
 for dir in "${FENIX_DIRS[@]}"; do
     while IFS= read -r -d '' file; do
@@ -83,6 +92,7 @@ xmlstarlet ed --inplace \
     -u '//activity/@android:noHistory' -v "true" \
     -i '//activity[not(@android:noHistory)]' -t attr -n "android:noHistory" -v "true" \
     -d '//category[@android:name="android.intent.category.BROWSABLE"]' \
+    -d '//activity-alias[@android:name="${applicationId}.App"]//category[@android:name="android.intent.category.LAUNCHER" or @android:name="android.intent.category.LEANBACK_LAUNCHER"]' \
     -u '//activity[@android:name=".IntentReceiverActivity"]/@android:exported' -v false \
     "${FENIX}/app/src/main/AndroidManifest.xml"
 
