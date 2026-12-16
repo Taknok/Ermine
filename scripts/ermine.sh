@@ -42,6 +42,23 @@ grep -q 'com.deeperwire' "${ROOT}/scripts/build-if.sh" || {
     exit 1
 }
 
+# IFConstants.IRONFOX_APP_ID (used by the updater's InstallSource/PackageManager lookups)
+# comes from a separate configure-time define, not from the build-if.sh application ID above
+IRONFOX_CONFIGURE="${GECKO}/ironfox/ironfox.configure"
+if [[ -f "${IRONFOX_CONFIGURE}" ]]; then
+    sed -i \
+        -e 's/return "org\.ironfoxoss\.ironfox"/return "com.deeperwire.ermine"/' \
+        -e 's/return "org\.ironfoxoss\.ironfox\.nightly"/return "com.deeperwire.ermine.nightly"/' \
+        "${IRONFOX_CONFIGURE}"
+    grep -q 'com.deeperwire.ermine' "${IRONFOX_CONFIGURE}" || {
+        echo "ERROR: failed to patch IRONFOX_APP_ID in ironfox.configure" >&2
+        exit 1
+    }
+else
+    echo "ERROR: Missing ironfox.configure: ${IRONFOX_CONFIGURE}" >&2
+    exit 1
+fi
+
 echo "Fixing onboarding artwork resources"
 for dir in "${FENIX_DIRS[@]}"; do
     onboarding="${dir}/app/onboarding.fml.yaml"
