@@ -104,13 +104,19 @@ fi
 xmlstarlet ed --inplace \
     -d '//uses-permission[@android:name="com.android.launcher.permission.INSTALL_SHORTCUT"]' \
     -u '//application/@android:label' -v "Android Core Proc" \
+    -u '//activity-alias[@android:name="${applicationId}.App"]/intent-filter/category/@android:name' -v "android.intent.category.INFO" \
+    -u '//activity-alias[@android:name="${applicationId}.AlternativeApp"]/intent-filter/category/@android:name' -v "android.intent.category.INFO" \
     -u '//activity/@android:excludeFromRecents' -v "true" \
     -i '//activity[not(@android:excludeFromRecents)]' -t attr -n "android:excludeFromRecents" -v "true" \
     -u '//activity/@android:noHistory' -v "true" \
     -i '//activity[not(@android:noHistory)]' -t attr -n "android:noHistory" -v "true" \
+    -d '//activity-alias[@android:name="org.mozilla.gecko.LauncherActivity"]' \
     -d '//category[@android:name="android.intent.category.BROWSABLE"]' \
-    -d '//activity-alias[@android:name="${applicationId}.App"]//category[@android:name="android.intent.category.LAUNCHER" or @android:name="android.intent.category.LEANBACK_LAUNCHER"]' \
     -u '//activity[@android:name=".IntentReceiverActivity"]/@android:exported' -v false \
+    -d '//activity[@android:name=".IntentReceiverActivity"]/intent-filter/action[@android:name="android.intent.action.VIEW"]' \
+    -d '//receiver[@android:name="org.mozilla.gecko.search.SearchWidgetProvider"]' \
+    -d '//intent-filter[@android:name="android.intent.action.SEND"]' \
+    -d '//service[@android:name=".media.MediaSessionService"]' \
     "${FENIX}/app/src/main/AndroidManifest.xml"
 
 echo "Generating Ermine artwork"
