@@ -68,6 +68,7 @@ jobs:
               export IRONFOX_OUTPUTS=/app/outputs
               mkdir -p build
               touch build/set-hook
+              git config --global --add safe.directory "$PWD"
               ./scripts/get_sources.sh
               ./scripts/prebuild.sh
               ./scripts/ermine.sh /app
