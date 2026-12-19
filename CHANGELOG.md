@@ -1,0 +1,1 @@
+- Updated to Firefox [`162.0.1`](https://firefox.com/firefox/android/162.0.1/releasenotes/).

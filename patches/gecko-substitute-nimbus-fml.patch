@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: celenity <celenity@celenity.dev>
+Date: Sun, 05 Jul 2026 20:19:20 +0000
+Subject: [PATCH] Gecko - Substitute nimbus-fml
+
+Adds support for using a locally built nimbus-fml binary, instead of fetching a prebuilt artifact from Mozilla.
+
+Signed-off-by: celenity <celenity@celenity.dev>
+---
+diff --git a/mobile/android/gradle/plugins/nimbus-gradle-plugin/src/main/kotlin/org/mozilla/appservices/tooling/nimbus/NimbusGradlePlugin.kt b/mobile/android/gradle/plugins/nimbus-gradle-plugin/src/main/kotlin/org/mozilla/appservices/tooling/nimbus/NimbusGradlePlugin.kt
+index 152678872f..5c89f6d1dc 100644
+--- a/mobile/android/gradle/plugins/nimbus-gradle-plugin/src/main/kotlin/org/mozilla/appservices/tooling/nimbus/NimbusGradlePlugin.kt
++++ b/mobile/android/gradle/plugins/nimbus-gradle-plugin/src/main/kotlin/org/mozilla/appservices/tooling/nimbus/NimbusGradlePlugin.kt
+@@ -59,7 +59,7 @@ class NimbusPlugin : Plugin<Project> {
+         val topsrcdir = mozconfig["topsrcdir"] as String
+         val mozconfigSubsts = mozconfig["substs"] as Map<*, *>
+ 
+-        if (mozconfigSubsts["MOZ_APPSERVICES_IN_TREE"].isTruthy()) {
++        if (true) {
+             // Unset in android-gradle-dependencies builds.
+             val nimbusFml = (mozconfigSubsts["NIMBUS_FML"] as? String)?.let(::File)
+             setupAndroidVariants(project, extension, project.providers.provider { nimbusFml })
+-- 

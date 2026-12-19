@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: celenity <celenity@celenity.dev>
+Date: Sun, 05 Jul 2026 05:15:52 +0000
+Subject: [PATCH] Fenix - IronFox Settings: Accessibility services
+
+Provides support for a UI setting to enable/disable accessibility services.
+
+Signed-off-by: celenity <celenity@celenity.dev>
+---
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
+index 8d94dc962b33..9071a2e99240 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
+@@ -1692,6 +1692,7 @@ class Settings(
+      */
+     val switchServiceIsEnabled: Boolean
+         get() {
++            if (!ironfox.accessibilityEnabled) { return false }
+             val accessibilityManager =
+                 appContext.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+ 
+@@ -1708,6 +1709,7 @@ class Settings(
+ 
+     val touchExplorationIsEnabled: Boolean
+         get() {
++            if (!ironfox.accessibilityEnabled) { return false }
+             val accessibilityManager =
+                 appContext.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+             return accessibilityManager?.isTouchExplorationEnabled ?: false
+-- 

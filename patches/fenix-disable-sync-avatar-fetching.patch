@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: celenity <celenity@celenity.dev>
+Date: Sun, 05 Jul 2026 20:19:20 +0000
+Subject: [PATCH] Fenix - Disable Firefox Sync Avatar Fetching
+
+Prevents the browser from downloading the user's profile picture from Mozilla if Firefox Sync is enabled.
+
+Signed-off-by: celenity <celenity@celenity.dev>
+---
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/accounts/MozillaAccountMenuItemProvider.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/accounts/MozillaAccountMenuItemProvider.kt
+index 8e4d7330c51e..9418ee488e66 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/accounts/MozillaAccountMenuItemProvider.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/accounts/MozillaAccountMenuItemProvider.kt
+@@ -116,10 +116,10 @@ class MozillaAccountMenuItemProvider(
+             return
+         }
+ 
+-        val avatarUrl = state.account?.avatar?.url ?: return
+-        val avatar = httpClient.bitmapForUrl(avatarUrl, avatarSize, avatarSize)?.toCircularBitmap() ?: return
++//        val avatarUrl = state.account?.avatar?.url ?: return
++//        val avatar = httpClient.bitmapForUrl(avatarUrl, avatarSize, avatarSize)?.toCircularBitmap() ?: return
+ 
+-        items.value = listOf(state.toMenuItem(icon = MenuItemIconBitmap(avatar)))
++        items.value = listOf(state.toMenuItem(icon = MenuItemIconRes(iconsR.drawable.mozac_ic_avatar_circle_24)))
+     }
+ 
+     private fun SyncState.toMenuItem(icon: MenuItemIcon = defaultIcon): MenuItem =
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/AccountPreferenceUpdater.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/AccountPreferenceUpdater.kt
+index 036068316c11..44a001b07adf 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/AccountPreferenceUpdater.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/AccountPreferenceUpdater.kt
+@@ -43,14 +43,14 @@ class AccountPreferenceUpdater(
+         preference.email = profile?.email
+ 
+         avatarJob?.cancel()
+-        val avatarUrl = profile?.avatar?.url
+-        if (avatarUrl == null) {
++//        val avatarUrl = profile?.avatar?.url
++        if (true) {
+             preference.icon = genericAvatar(context)
+             return
+         }
+ 
+         avatarJob = scope.launch {
+-            preference.icon = toRoundedDrawable(avatarUrl, context) ?: genericAvatar(context)
++            preference.icon = genericAvatar(context)
+         }
+     }
+ 
+-- 
