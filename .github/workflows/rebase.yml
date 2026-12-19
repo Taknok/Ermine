@@ -1,4 +1,4 @@
-name: Build Ermine from IronFox
+name: Auto Rebase
 
 on:
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
       changed: ${{ steps.ironfox.outputs.changed }}
     steps:
       - name: Checkout Ermine
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ermine
