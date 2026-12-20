@@ -61,19 +61,19 @@ jobs:
           test -n "${changeset}"
           echo "MOZ_SOURCE_CHANGESET=${changeset}" >> "$GITHUB_ENV"
 
-    - name: Prepare signing files
-      env:
-        KEYSTORE: ${{ secrets.IRONFOX_ANDROID_KEYSTORE }}
-        STORE_PASS: ${{ secrets.IRONFOX_ANDROID_KEYSTORE_PASS_FILE }}
-        KEY_PASS: ${{ secrets.IRONFOX_ANDROID_KEYSTORE_KEY_PASS_FILE }}
-      run: |
-        set -euo pipefail
-        umask 077
-        mkdir "$RUNNER_TEMP/ermine-sign"
-        printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/ermine-sign/keystore"
-        test -s "$RUNNER_TEMP/ermine-sign/keystore"
-        printf '%s' "$STORE_PASS" > "$RUNNER_TEMP/ermine-sign/store-pass"
-        printf '%s' "$KEY_PASS" > "$RUNNER_TEMP/ermine-sign/key-pass"
+      - name: Prepare signing files
+        env:
+          KEYSTORE: ${{ secrets.IRONFOX_ANDROID_KEYSTORE }}
+          STORE_PASS: ${{ secrets.IRONFOX_ANDROID_KEYSTORE_PASS_FILE }}
+          KEY_PASS: ${{ secrets.IRONFOX_ANDROID_KEYSTORE_KEY_PASS_FILE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/ermine-sign"
+          printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/ermine-sign/keystore"
+          test -s "$RUNNER_TEMP/ermine-sign/keystore"
+          printf '%s' "$STORE_PASS" > "$RUNNER_TEMP/ermine-sign/store-pass"
+          printf '%s' "$KEY_PASS" > "$RUNNER_TEMP/ermine-sign/key-pass"
 
       - name: Build Ermine
         env:
