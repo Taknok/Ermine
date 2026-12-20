@@ -73,7 +73,7 @@ jobs:
           printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/ermine-sign/keystore"
           test -s "$RUNNER_TEMP/ermine-sign/keystore"
           printf '%s' "$STORE_PASS" > "$RUNNER_TEMP/ermine-sign/store-pass"
-          printf '%s' "$KEY_PASS" > "$RUNNER_TEMP/ermine-sign/key-pass"
+          printf '%s' "$STORE_PASS" > "$RUNNER_TEMP/ermine-sign/key-pass"
 
       - name: Build Ermine
         env:
