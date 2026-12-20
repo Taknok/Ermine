@@ -90,6 +90,7 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.changed == 'true'
     uses: ./.github/workflows/_build.yml
+    secrets: inherit
     with:
       ref: ${{ needs.prepare.outputs.tag }}-ermine
       version: ${{ needs.prepare.outputs.tag }}

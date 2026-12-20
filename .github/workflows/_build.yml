@@ -9,6 +9,15 @@ on:
       version:
         required: true
         type: string
+    secrets:
+      IRONFOX_ANDROID_KEYSTORE:
+        required: true
+      IRONFOX_ANDROID_KEYSTORE_PASS_FILE:
+        required: true
+      IRONFOX_ANDROID_KEYSTORE_KEY_ALIAS:
+        required: true
+      IRONFOX_ANDROID_KEYSTORE_KEY_PASS_FILE:
+        required: true
 
 jobs:
   build:
@@ -52,18 +61,38 @@ jobs:
           test -n "${changeset}"
           echo "MOZ_SOURCE_CHANGESET=${changeset}" >> "$GITHUB_ENV"
 
+    - name: Prepare signing files
+      env:
+        KEYSTORE: ${{ secrets.IRONFOX_ANDROID_KEYSTORE }}
+        STORE_PASS: ${{ secrets.IRONFOX_ANDROID_KEYSTORE_PASS_FILE }}
+        KEY_PASS: ${{ secrets.IRONFOX_ANDROID_KEYSTORE_KEY_PASS_FILE }}
+      run: |
+        set -euo pipefail
+        umask 077
+        mkdir "$RUNNER_TEMP/ermine-sign"
+        printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/ermine-sign/keystore"
+        test -s "$RUNNER_TEMP/ermine-sign/keystore"
+        printf '%s' "$STORE_PASS" > "$RUNNER_TEMP/ermine-sign/store-pass"
+        printf '%s' "$KEY_PASS" > "$RUNNER_TEMP/ermine-sign/key-pass"
+
       - name: Build Ermine
+        env:
+          IRONFOX_ANDROID_KEYSTORE_KEY_ALIAS: ${{ secrets.IRONFOX_ANDROID_KEYSTORE_KEY_ALIAS }}
         run: |
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/app" \
             --workdir /app \
             --env MOZ_SOURCE_CHANGESET \
+            --mount "type=bind,src=${RUNNER_TEMP}/ermine-sign,dst=/run/ermine-sign,readonly" \
+            --env IRONFOX_ANDROID_KEYSTORE_KEY_ALIAS \
             ironfox-builder \
             bash -euo pipefail -c '
               dnf install -y inkscape libwebp-tools optipng xmlstarlet
               export IRONFOX_RELEASE=1
-              export IRONFOX_SIGN=0
               export IRONFOX_SIGN_SKIP_ADB=1
+              export IRONFOX_ANDROID_KEYSTORE=/run/ermine-sign/keystore
+              export IRONFOX_ANDROID_KEYSTORE_PASS_FILE=/run/ermine-sign/store-pass
+              export IRONFOX_ANDROID_KEYSTORE_KEY_PASS_FILE=/run/ermine-sign/key-pass
               unset IRONFOX_CI
               export IRONFOX_OUTPUTS=/app/outputs
               mkdir -p build
